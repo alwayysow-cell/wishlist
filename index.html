@@ -10,19 +10,18 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-primary: #0e1413;
-      --bg-secondary: #161f1d;
-      --bg-elevated: #1e2927;
-      --border-subtle: rgba(212, 180, 131, 0.14);
-      --border-strong: rgba(212, 180, 131, 0.32);
-      --text-primary: #ecebe6;
-      --text-secondary: #9aa6a2;
-      --text-muted: #64706c;
-      --accent-gold: #d4b483;
-      --accent-gold-dim: rgba(212, 180, 131, 0.12);
-      --accent-pine: #2c4a3e;
-      --accent-berry: #9e4747;
-      --accent-berry-dim: rgba(158, 71, 71, 0.16);
+      --bg-primary: #070d14;
+      --bg-secondary: #0d1722;
+      --bg-elevated: #122130;
+      --border-subtle: rgba(103, 232, 249, 0.14);
+      --border-neon: rgba(103, 232, 249, 0.34);
+      --text-primary: #e6f4f8;
+      --text-secondary: #8ba8b5;
+      --text-muted: #587380;
+      --neon-cyan: #67e8f9;
+      --neon-ice: #38bdf8;
+      --neon-glow: rgba(56, 189, 248, 0.18);
+      --neon-soft-bg: rgba(103, 232, 249, 0.08);
       --radius-lg: 18px;
       --radius-md: 12px;
       --radius-sm: 8px;
@@ -38,6 +37,7 @@
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg-primary);
+      background-image: radial-gradient(circle at 50% -10%, rgba(56, 189, 248, 0.12), transparent 55%);
       color: var(--text-primary);
       min-height: 100vh;
       overflow-x: hidden;
@@ -54,7 +54,7 @@
       height: 100%;
       pointer-events: none;
       z-index: 0;
-      opacity: 0.45;
+      opacity: 0.5;
     }
 
     .container {
@@ -67,24 +67,20 @@
 
     /* Шапка */
     header {
-      margin-bottom: 24px;
-      padding-bottom: 18px;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
       border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
     }
 
-    .badge-season {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent-gold);
-      background: var(--accent-gold-dim);
-      padding: 4px 10px;
-      border-radius: 99px;
-      margin-bottom: 10px;
+    .header-snowflake {
+      color: var(--neon-cyan);
+      filter: drop-shadow(0 0 8px rgba(103, 232, 249, 0.35));
+      flex-shrink: 0;
+      margin-top: 4px;
     }
 
     h1 {
@@ -93,6 +89,7 @@
       font-weight: 600;
       letter-spacing: -0.01em;
       color: var(--text-primary);
+      text-shadow: 0 0 18px rgba(103, 232, 249, 0.18);
       margin-bottom: 4px;
     }
 
@@ -103,11 +100,12 @@
 
     /* Баннер гостевого режима */
     .guest-banner {
-      background: linear-gradient(135deg, var(--bg-secondary), #1b2824);
-      border: 1px solid var(--border-strong);
+      background: linear-gradient(135deg, var(--bg-secondary), #0f2030);
+      border: 1px solid var(--border-neon);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.08);
       border-radius: var(--radius-lg);
       padding: 14px 16px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -127,20 +125,20 @@
     }
 
     .btn-ghost-small {
-      background: var(--accent-gold-dim);
-      color: var(--accent-gold);
-      border: 1px solid var(--border-strong);
+      background: var(--neon-soft-bg);
+      color: var(--neon-cyan);
+      border: 1px solid var(--border-neon);
       border-radius: var(--radius-sm);
       padding: 7px 12px;
       font-size: 12px;
       font-weight: 500;
       cursor: pointer;
       white-space: nowrap;
-      transition: opacity 0.2s;
+      transition: opacity 0.2s, box-shadow 0.2s;
     }
 
     .btn-ghost-small:active {
-      opacity: 0.7;
+      opacity: 0.75;
     }
 
     /* Панель статистики и действий */
@@ -162,7 +160,7 @@
     }
 
     .stats-pill strong {
-      color: var(--text-primary);
+      color: var(--neon-cyan);
       font-weight: 600;
     }
 
@@ -171,8 +169,9 @@
       align-items: center;
       gap: 7px;
       background: var(--bg-elevated);
-      color: var(--accent-gold);
-      border: 1px solid var(--border-strong);
+      color: var(--neon-cyan);
+      border: 1px solid var(--border-neon);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.1);
       padding: 8px 14px;
       border-radius: var(--radius-md);
       font-size: 13px;
@@ -197,13 +196,12 @@
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
       padding: 16px;
-      transition: border-color 0.2s, opacity 0.2s;
-      position: relative;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
-    .wish-card.reserved {
-      border-color: rgba(158, 71, 71, 0.35);
-      background: rgba(22, 31, 29, 0.65);
+    .wish-card:hover {
+      border-color: var(--border-neon);
+      box-shadow: 0 4px 20px rgba(56, 189, 248, 0.06);
     }
 
     .wish-card-header {
@@ -221,17 +219,12 @@
       word-break: break-word;
     }
 
-    .wish-card.reserved .wish-title {
-      color: var(--text-secondary);
-      text-decoration: line-through;
-      text-decoration-color: rgba(154, 166, 162, 0.4);
-    }
-
     .wish-price {
       font-size: 13px;
       font-weight: 500;
-      color: var(--accent-gold);
-      background: var(--accent-gold-dim);
+      color: var(--neon-cyan);
+      background: var(--neon-soft-bg);
+      border: 1px solid rgba(103, 232, 249, 0.18);
       padding: 3px 9px;
       border-radius: 6px;
       white-space: nowrap;
@@ -249,25 +242,28 @@
       align-items: center;
       justify-content: space-between;
       padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.04);
+      border-top: 1px solid rgba(103, 232, 249, 0.07);
       gap: 8px;
+      min-height: 40px;
     }
 
     .wish-link {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       font-size: 12px;
-      color: var(--text-secondary);
+      color: var(--neon-ice);
       text-decoration: none;
-      padding: 5px 9px;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.03);
-      transition: color 0.2s;
+      padding: 5px 10px;
+      border-radius: 7px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      transition: background 0.2s, color 0.2s;
     }
 
     .wish-link:hover {
-      color: var(--text-primary);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--neon-cyan);
     }
 
     .card-actions {
@@ -279,7 +275,7 @@
 
     .btn-icon {
       background: transparent;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(139, 168, 181, 0.16);
       color: var(--text-secondary);
       width: 30px;
       height: 30px;
@@ -288,29 +284,16 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-    }
-
-    .btn-icon.delete:active {
-      color: #d97777;
-      border-color: rgba(217, 119, 119, 0.3);
-    }
-
-    .btn-reserve {
-      font-size: 12px;
-      font-weight: 500;
-      padding: 6px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border-strong);
-      background: var(--accent-gold-dim);
-      color: var(--accent-gold);
-      cursor: pointer;
       transition: all 0.2s;
     }
 
-    .btn-reserve.is-reserved {
-      background: var(--accent-berry-dim);
-      border-color: rgba(158, 71, 71, 0.4);
-      color: #d68a8a;
+    .btn-icon.delete:hover {
+      color: var(--neon-cyan);
+      border-color: var(--border-neon);
+    }
+
+    .btn-icon.delete:active {
+      transform: scale(0.94);
     }
 
     /* Пустое состояние */
@@ -326,8 +309,9 @@
       width: 44px;
       height: 44px;
       margin: 0 auto 14px;
-      color: var(--accent-gold);
-      opacity: 0.75;
+      color: var(--neon-cyan);
+      filter: drop-shadow(0 0 10px rgba(103, 232, 249, 0.25));
+      opacity: 0.85;
     }
 
     .empty-state h3 {
@@ -359,8 +343,8 @@
     .btn-primary {
       width: 100%;
       max-width: 448px;
-      background: var(--accent-gold);
-      color: #121716;
+      background: linear-gradient(135deg, #67e8f9, #38bdf8);
+      color: #061018;
       border: none;
       border-radius: var(--radius-md);
       padding: 14px 20px;
@@ -371,7 +355,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 6px 24px rgba(56, 189, 248, 0.24);
       transition: transform 0.15s ease, opacity 0.15s ease;
     }
 
@@ -384,7 +368,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(7, 10, 10, 0.78);
+      background: rgba(4, 8, 13, 0.78);
       backdrop-filter: blur(6px);
       z-index: 50;
       display: none;
@@ -400,7 +384,8 @@
       width: 100%;
       max-width: 480px;
       background: var(--bg-secondary);
-      border-top: 1px solid var(--border-strong);
+      border-top: 1px solid var(--border-neon);
+      box-shadow: 0 -8px 30px rgba(56, 189, 248, 0.1);
       border-radius: 22px 22px 0 0;
       padding: 20px 18px calc(24px + env(safe-area-inset-bottom));
       animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
@@ -421,11 +406,12 @@
     .modal-title {
       font-size: 16px;
       font-weight: 600;
+      color: var(--text-primary);
     }
 
     .btn-close {
       background: var(--bg-elevated);
-      border: none;
+      border: 1px solid var(--border-subtle);
       color: var(--text-secondary);
       width: 30px;
       height: 30px;
@@ -456,11 +442,12 @@
       font-family: inherit;
       font-size: 14px;
       outline: none;
-      transition: border-color 0.2s;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     .form-control:focus {
-      border-color: var(--accent-gold);
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 0 3px rgba(103, 232, 249, 0.1);
     }
 
     .form-row {
@@ -476,14 +463,14 @@
       left: 50%;
       transform: translateX(-50%) translateY(-80px);
       background: var(--bg-elevated);
-      color: var(--text-primary);
-      border: 1px solid var(--border-strong);
+      color: var(--neon-cyan);
+      border: 1px solid var(--border-neon);
       padding: 10px 16px;
       border-radius: 99px;
       font-size: 13px;
       z-index: 100;
       transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45), 0 0 16px rgba(56, 189, 248, 0.15);
       white-space: nowrap;
     }
 
@@ -512,21 +499,23 @@
 
   <div class="container">
     <header>
-      <div class="badge-season">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/>
-        </svg>
-        Зимняя коллекция 2026 / 2027
+      <div>
+        <h1 id="page-title">Мой вишлист</h1>
+        <p class="subtitle" id="page-subtitle">Новогодние идеи подарков для близких</p>
       </div>
-      <h1 id="page-title">Мой вишлист</h1>
-      <p class="subtitle" id="page-subtitle">Соберите идеи подарков и отправьте список близким</p>
+      <svg class="header-snowflake" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+        <line x1="12" y1="2" x2="12" y2="22"/>
+        <line x1="2" y1="12" x2="22" y2="12"/>
+        <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+        <line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/>
+      </svg>
     </header>
 
     <!-- Баннер при открытии чужого списка -->
     <div id="guest-banner" class="guest-banner" style="display: none;">
       <div class="guest-banner-text">
         Режим просмотра списка
-        <span>Отметьте подарок, чтобы забронировать его</span>
+        <span>Подарки, которые хочет получить автор</span>
       </div>
       <button class="btn-ghost-small" onclick="switchToMyList()">Мой список</button>
     </div>
@@ -582,7 +571,7 @@
         </div>
         <div class="form-group">
           <label>Пожелание (цвет, размер, детали)</label>
-          <input type="text" id="input-note" class="form-control" placeholder="Цвет графит, размер M" maxlength="120" />
+          <input type="text" id="input-note" class="form-control" placeholder="Холодный синий, размер M" maxlength="120" />
         </div>
         <button type="submit" class="btn-primary" style="margin-top: 6px;">Сохранить в список</button>
       </form>
@@ -597,7 +586,7 @@
         <button class="btn-close" onclick="closeModal('share-modal')">&times;</button>
       </div>
       <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">
-        Отправьте эту ссылку друзьям в Telegram — они увидят ваш список и смогут забронировать подарки.
+        Отправьте эту ссылку друзьям в Telegram — они смогут посмотреть ваш новогодний список.
       </p>
       <div class="share-box" id="share-url-preview"></div>
       <div style="display: flex; flex-direction: column; gap: 10px;">
@@ -616,16 +605,15 @@
     if (tg) {
       tg.ready();
       tg.expand();
-      tg.setHeaderColor('#0e1413');
-      tg.setBackgroundColor('#0e1413');
+      tg.setHeaderColor('#070d14');
+      tg.setBackgroundColor('#070d14');
     }
 
-    const STORAGE_KEY = 'winter_wishlist_2026_v1';
+    const STORAGE_KEY = 'winter_neon_wishlist_v2';
     let isGuestMode = false;
     let guestOwnerName = '';
     let wishes = [];
 
-    // Кодирование / декодирование UTF-8 в Base64 для передачи в URL
     function encodeData(obj) {
       const json = JSON.stringify(obj);
       return btoa(unescape(encodeURIComponent(json)));
@@ -648,7 +636,6 @@
 
     function initApp() {
       const params = new URLSearchParams(window.location.search);
-      // Поддержка как обычного параметра ?wish=, так и tgWebAppStartParam
       const sharedParam = params.get('wish') || tg?.initDataUnsafe?.start_param;
 
       if (sharedParam) {
@@ -676,11 +663,10 @@
     }
 
     function switchToMyList() {
-      // Очищаем query-параметр без перезагрузки
       window.history.replaceState({}, document.title, window.location.pathname);
       isGuestMode = false;
       document.getElementById('page-title').textContent = 'Мой вишлист';
-      document.getElementById('page-subtitle').textContent = 'Соберите идеи подарков и отправьте список близким';
+      document.getElementById('page-subtitle').textContent = 'Новогодние идеи подарков для близких';
       document.getElementById('guest-banner').style.display = 'none';
       document.getElementById('bottom-bar').style.display = 'flex';
       document.getElementById('btn-open-share').style.display = 'inline-flex';
@@ -725,7 +711,7 @@
       }
 
       container.innerHTML = wishes.map((item, idx) => `
-        <div class="wish-card ${item.reserved ? 'reserved' : ''}">
+        <div class="wish-card">
           <div class="wish-card-header">
             <div class="wish-title">${escapeHtml(item.title)}</div>
             ${item.price ? `<div class="wish-price">${escapeHtml(item.price)}</div>` : ''}
@@ -743,19 +729,16 @@
               </a>
             ` : '<span></span>'}
 
-            <div class="card-actions">
-              <button class="btn-reserve ${item.reserved ? 'is-reserved' : ''}" onclick="toggleReserve(${idx})">
-                ${item.reserved ? 'Забронировано' : 'Забронировать'}
-              </button>
-              ${!isGuestMode ? `
+            ${!isGuestMode ? `
+              <div class="card-actions">
                 <button class="btn-icon delete" onclick="deleteWish(${idx})" title="Удалить">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <polyline points="3 6 5 6 21 6"/>
                     <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
                   </svg>
                 </button>
-              ` : ''}
-            </div>
+              </div>
+            ` : ''}
           </div>
         </div>
       `).join('');
@@ -775,8 +758,7 @@
         title,
         price,
         link,
-        note,
-        reserved: false
+        note
       });
 
       saveMyWishes();
@@ -794,19 +776,11 @@
       haptic('medium');
     }
 
-    function toggleReserve(index) {
-      wishes[index].reserved = !wishes[index].reserved;
-      saveMyWishes();
-      renderWishes();
-      haptic('light');
-      showToast(wishes[index].reserved ? 'Подарок отмечен как забронированный' : 'Бронь снята');
-    }
-
     function generateShareUrl() {
       const payload = {
         owner: getUserName(),
-        items: wishes.map(({ title, price, link, note, reserved }) => ({
-          title, price, link, note, reserved
+        items: wishes.map(({ title, price, link, note }) => ({
+          title, price, link, note
         }))
       };
       const encoded = encodeData(payload);
@@ -880,7 +854,7 @@
         .replace(/"/g, '&quot;');
     }
 
-    /* Деликатная анимация снега на Canvas */
+    /* Деликатный снег в холодно-голубом оттенке */
     (function initSnow() {
       const canvas = document.getElementById('snow-canvas');
       const ctx = canvas.getContext('2d');
@@ -892,13 +866,13 @@
         height = canvas.height = window.innerHeight;
       });
 
-      const flakes = Array.from({ length: 32 }, () => ({
+      const flakes = Array.from({ length: 34 }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
         r: Math.random() * 1.8 + 0.6,
         speedY: Math.random() * 0.45 + 0.2,
         speedX: (Math.random() - 0.5) * 0.25,
-        opacity: Math.random() * 0.5 + 0.2
+        opacity: Math.random() * 0.45 + 0.18
       }));
 
       function draw() {
@@ -906,7 +880,7 @@
         flakes.forEach(f => {
           ctx.beginPath();
           ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(236, 235, 230, ${f.opacity})`;
+          ctx.fillStyle = `rgba(165, 243, 252, ${f.opacity})`;
           ctx.fill();
 
           f.y += f.speedY;
