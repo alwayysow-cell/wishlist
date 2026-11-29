@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Winter Wish — Новогодний вишлист</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0e1413;
+      --bg-secondary: #161f1d;
+      --bg-elevated: #1e2927;
+      --border-subtle: rgba(212, 180, 131, 0.14);
+      --border-strong: rgba(212, 180, 131, 0.32);
+      --text-primary: #ecebe6;
+      --text-secondary: #9aa6a2;
+      --text-muted: #64706c;
+      --accent-gold: #d4b483;
+      --accent-gold-dim: rgba(212, 180, 131, 0.12);
+      --accent-pine: #2c4a3e;
+      --accent-berry: #9e4747;
+      --accent-berry-dim: rgba(158, 71, 71, 0.16);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 100px;
+      line-height: 1.45;
+    }
+
+    /* Тонкий фоновый снег */
+    #snow-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.45;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    /* Шапка */
+    header {
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .badge-season {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      background: var(--accent-gold-dim);
+      padding: 4px 10px;
+      border-radius: 99px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* Баннер гостевого режима */
+    .guest-banner {
+      background: linear-gradient(135deg, var(--bg-secondary), #1b2824);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .guest-banner-text {
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .guest-banner-text span {
+      display: block;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .btn-ghost-small {
+      background: var(--accent-gold-dim);
+      color: var(--accent-gold);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.2s;
+    }
+
+    .btn-ghost-small:active {
+      opacity: 0.7;
+    }
+
+    /* Панель статистики и действий */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+
+    .stats-pill {
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+    }
+
+    .stats-pill strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .btn-share {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg-elevated);
+      color: var(--accent-gold);
+      border: 1px solid var(--border-strong);
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-share:active {
+      transform: scale(0.97);
+    }
+
+    /* Список желаний */
+    .wish-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .wish-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      transition: border-color 0.2s, opacity 0.2s;
+      position: relative;
+    }
+
+    .wish-card.reserved {
+      border-color: rgba(158, 71, 71, 0.35);
+      background: rgba(22, 31, 29, 0.65);
+    }
+
+    .wish-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .wish-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .wish-card.reserved .wish-title {
+      color: var(--text-secondary);
+      text-decoration: line-through;
+      text-decoration-color: rgba(154, 166, 162, 0.4);
+    }
+
+    .wish-price {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent-gold);
+      background: var(--accent-gold-dim);
+      padding: 3px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .wish-note {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      word-break: break-word;
+    }
+
+    .wish-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
+      gap: 8px;
+    }
+
+    .wish-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      padding: 5px 9px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.03);
+      transition: color 0.2s;
+    }
+
+    .wish-link:hover {
+      color: var(--text-primary);
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .btn-icon {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .btn-icon.delete:active {
+      color: #d97777;
+      border-color: rgba(217, 119, 119, 0.3);
+    }
+
+    .btn-reserve {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--accent-gold-dim);
+      color: var(--accent-gold);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-reserve.is-reserved {
+      background: var(--accent-berry-dim);
+      border-color: rgba(158, 71, 71, 0.4);
+      color: #d68a8a;
+    }
+
+    /* Пустое состояние */
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--bg-secondary);
+      border: 1px dashed var(--border-subtle);
+      border-radius: var(--radius-lg);
+    }
+
+    .empty-icon {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 14px;
+      color: var(--accent-gold);
+      opacity: 0.75;
+    }
+
+    .empty-state h3 {
+      font-size: 15px;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .empty-state p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      max-width: 260px;
+      margin: 0 auto;
+    }
+
+    /* Нижняя плавающая кнопка */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+      background: linear-gradient(to top, var(--bg-primary) 75%, transparent);
+      z-index: 10;
+      display: flex;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      width: 100%;
+      max-width: 448px;
+      background: var(--accent-gold);
+      color: #121716;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 14px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+      opacity: 0.92;
+    }
+
+    /* Модальное окно */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 10, 10, 0.78);
+      backdrop-filter: blur(6px);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border-strong);
+      border-radius: 22px 22px 0 0;
+      padding: 20px 18px calc(24px + env(safe-area-inset-bottom));
+      animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .btn-close {
+      background: var(--bg-elevated);
+      border: none;
+      color: var(--text-secondary);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-control:focus {
+      border-color: var(--accent-gold);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Уведомление (Toast) */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      padding: 10px 16px;
+      border-radius: 99px;
+      font-size: 13px;
+      z-index: 100;
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .share-box {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      word-break: break-all;
+      margin-bottom: 14px;
+      max-height: 76px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="snow-canvas"></canvas>
+  <div id="toast" class="toast">Ссылка скопирована</div>
+
+  <div class="container">
+    <header>
+      <div class="badge-season">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/>
+        </svg>
+        Зимняя коллекция 2026 / 2027
+      </div>
+      <h1 id="page-title">Мой вишлист</h1>
+      <p class="subtitle" id="page-subtitle">Соберите идеи подарков и отправьте список близким</p>
+    </header>
+
+    <!-- Баннер при открытии чужого списка -->
+    <div id="guest-banner" class="guest-banner" style="display: none;">
+      <div class="guest-banner-text">
+        Режим просмотра списка
+        <span>Отметьте подарок, чтобы забронировать его</span>
+      </div>
+      <button class="btn-ghost-small" onclick="switchToMyList()">Мой список</button>
+    </div>
+
+    <div class="toolbar">
+      <div class="stats-pill" id="stats-pill">
+        Желаний: <strong id="count-total">0</strong>
+      </div>
+      <button class="btn-share" id="btn-open-share" onclick="openShareModal()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+          <polyline points="16 6 12 2 8 6"/>
+          <line x1="12" y1="2" x2="12" y2="15"/>
+        </svg>
+        Поделиться
+      </button>
+    </div>
+
+    <div id="wish-list" class="wish-list"></div>
+  </div>
+
+  <div class="bottom-bar" id="bottom-bar">
+    <button class="btn-primary" onclick="openAddModal()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      Добавить желание
+    </button>
+  </div>
+
+  <!-- Модальное окно добавления -->
+  <div class="modal-backdrop" id="add-modal" onclick="closeModalOnBackdrop(event, 'add-modal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title">Новое желание</span>
+        <button class="btn-close" onclick="closeModal('add-modal')">&times;</button>
+      </div>
+      <form id="wish-form" onsubmit="handleAddWish(event)">
+        <div class="form-group">
+          <label>Что хочется получить *</label>
+          <input type="text" id="input-title" class="form-control" placeholder="Например: Наушники или тёплый плед" required maxlength="80" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Примерная цена</label>
+            <input type="text" id="input-price" class="form-control" placeholder="5 000 ₽" maxlength="25" />
+          </div>
+          <div class="form-group">
+            <label>Ссылка на товар</label>
+            <input type="url" id="input-link" class="form-control" placeholder="https://..." />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Пожелание (цвет, размер, детали)</label>
+          <input type="text" id="input-note" class="form-control" placeholder="Цвет графит, размер M" maxlength="120" />
+        </div>
+        <button type="submit" class="btn-primary" style="margin-top: 6px;">Сохранить в список</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Модальное окно отправки -->
+  <div class="modal-backdrop" id="share-modal" onclick="closeModalOnBackdrop(event, 'share-modal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title">Отправить вишлист</span>
+        <button class="btn-close" onclick="closeModal('share-modal')">&times;</button>
+      </div>
+      <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">
+        Отправьте эту ссылку друзьям в Telegram — они увидят ваш список и смогут забронировать подарки.
+      </p>
+      <div class="share-box" id="share-url-preview"></div>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <button class="btn-primary" onclick="shareToTelegram()">
+          Отправить в чат Telegram
+        </button>
+        <button class="btn-share" style="justify-content: center; padding: 12px;" onclick="copyShareLink()">
+          Скопировать ссылку
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      tg.setHeaderColor('#0e1413');
+      tg.setBackgroundColor('#0e1413');
+    }
+
+    const STORAGE_KEY = 'winter_wishlist_2026_v1';
+    let isGuestMode = false;
+    let guestOwnerName = '';
+    let wishes = [];
+
+    // Кодирование / декодирование UTF-8 в Base64 для передачи в URL
+    function encodeData(obj) {
+      const json = JSON.stringify(obj);
+      return btoa(unescape(encodeURIComponent(json)));
+    }
+
+    function decodeData(str) {
+      try {
+        const json = decodeURIComponent(escape(atob(str)));
+        return JSON.parse(json);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function getUserName() {
+      const user = tg?.initDataUnsafe?.user;
+      if (!user) return 'Друга';
+      return user.first_name || user.username || 'Друга';
+    }
+
+    function initApp() {
+      const params = new URLSearchParams(window.location.search);
+      // Поддержка как обычного параметра ?wish=, так и tgWebAppStartParam
+      const sharedParam = params.get('wish') || tg?.initDataUnsafe?.start_param;
+
+      if (sharedParam) {
+        const parsed = decodeData(sharedParam);
+        if (parsed && Array.isArray(parsed.items)) {
+          isGuestMode = true;
+          guestOwnerName = parsed.owner || 'Друга';
+          wishes = parsed.items;
+          setupGuestUI();
+          renderWishes();
+          return;
+        }
+      }
+
+      loadMyWishes();
+      renderWishes();
+    }
+
+    function setupGuestUI() {
+      document.getElementById('page-title').textContent = `Вишлист: ${guestOwnerName}`;
+      document.getElementById('page-subtitle').textContent = 'Новогодние идеи подарков';
+      document.getElementById('guest-banner').style.display = 'flex';
+      document.getElementById('bottom-bar').style.display = 'none';
+      document.getElementById('btn-open-share').style.display = 'none';
+    }
+
+    function switchToMyList() {
+      // Очищаем query-параметр без перезагрузки
+      window.history.replaceState({}, document.title, window.location.pathname);
+      isGuestMode = false;
+      document.getElementById('page-title').textContent = 'Мой вишлист';
+      document.getElementById('page-subtitle').textContent = 'Соберите идеи подарков и отправьте список близким';
+      document.getElementById('guest-banner').style.display = 'none';
+      document.getElementById('bottom-bar').style.display = 'flex';
+      document.getElementById('btn-open-share').style.display = 'inline-flex';
+      loadMyWishes();
+      renderWishes();
+    }
+
+    function loadMyWishes() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        wishes = raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        wishes = [];
+      }
+    }
+
+    function saveMyWishes() {
+      if (!isGuestMode) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(wishes));
+      }
+    }
+
+    function renderWishes() {
+      const container = document.getElementById('wish-list');
+      document.getElementById('count-total').textContent = wishes.length;
+
+      if (wishes.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <polyline points="20 12 20 22 4 22 4 12"/>
+              <rect x="2" y="7" width="20" height="5"/>
+              <line x1="12" y1="22" x2="12" y2="7"/>
+              <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/>
+              <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>
+            </svg>
+            <h3>Список пока пуст</h3>
+            <p>${isGuestMode ? 'Автор ещё не добавил подарки в этот список.' : 'Нажмите кнопку ниже, чтобы добавить первое новогоднее желание.'}</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = wishes.map((item, idx) => `
+        <div class="wish-card ${item.reserved ? 'reserved' : ''}">
+          <div class="wish-card-header">
+            <div class="wish-title">${escapeHtml(item.title)}</div>
+            ${item.price ? `<div class="wish-price">${escapeHtml(item.price)}</div>` : ''}
+          </div>
+          ${item.note ? `<div class="wish-note">${escapeHtml(item.note)}</div>` : ''}
+          <div class="wish-footer">
+            ${item.link ? `
+              <a href="${escapeHtml(item.link)}" target="_blank" rel="noopener" class="wish-link">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                  <polyline points="15 3 21 3 21 9"/>
+                  <line x1="10" y1="14" x2="21" y2="3"/>
+                </svg>
+                Где купить
+              </a>
+            ` : '<span></span>'}
+
+            <div class="card-actions">
+              <button class="btn-reserve ${item.reserved ? 'is-reserved' : ''}" onclick="toggleReserve(${idx})">
+                ${item.reserved ? 'Забронировано' : 'Забронировать'}
+              </button>
+              ${!isGuestMode ? `
+                <button class="btn-icon delete" onclick="deleteWish(${idx})" title="Удалить">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"/>
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                  </svg>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleAddWish(e) {
+      e.preventDefault();
+      const title = document.getElementById('input-title').value.trim();
+      const price = document.getElementById('input-price').value.trim();
+      const link = document.getElementById('input-link').value.trim();
+      const note = document.getElementById('input-note').value.trim();
+
+      if (!title) return;
+
+      wishes.unshift({
+        id: Date.now(),
+        title,
+        price,
+        link,
+        note,
+        reserved: false
+      });
+
+      saveMyWishes();
+      renderWishes();
+      e.target.reset();
+      closeModal('add-modal');
+      haptic('light');
+      showToast('Желание добавлено');
+    }
+
+    function deleteWish(index) {
+      wishes.splice(index, 1);
+      saveMyWishes();
+      renderWishes();
+      haptic('medium');
+    }
+
+    function toggleReserve(index) {
+      wishes[index].reserved = !wishes[index].reserved;
+      saveMyWishes();
+      renderWishes();
+      haptic('light');
+      showToast(wishes[index].reserved ? 'Подарок отмечен как забронированный' : 'Бронь снята');
+    }
+
+    function generateShareUrl() {
+      const payload = {
+        owner: getUserName(),
+        items: wishes.map(({ title, price, link, note, reserved }) => ({
+          title, price, link, note, reserved
+        }))
+      };
+      const encoded = encodeData(payload);
+      const baseUrl = window.location.origin + window.location.pathname;
+      return `${baseUrl}?wish=${encoded}`;
+    }
+
+    function openShareModal() {
+      if (wishes.length === 0) {
+        showToast('Сначала добавьте хотя бы одно желание');
+        return;
+      }
+      const url = generateShareUrl();
+      document.getElementById('share-url-preview').textContent = url;
+      document.getElementById('share-modal').classList.add('active');
+    }
+
+    function shareToTelegram() {
+      const url = generateShareUrl();
+      const text = encodeURIComponent('Мой новогодний вишлист — загляни, если думаешь над подарком:');
+      const shareLink = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${text}`;
+
+      if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink(shareLink);
+      } else {
+        window.open(shareLink, '_blank');
+      }
+    }
+
+    function copyShareLink() {
+      const url = generateShareUrl();
+      navigator.clipboard.writeText(url).then(() => {
+        haptic('light');
+        showToast('Ссылка скопирована в буфер');
+        closeModal('share-modal');
+      });
+    }
+
+    function openAddModal() {
+      document.getElementById('add-modal').classList.add('active');
+      setTimeout(() => document.getElementById('input-title').focus(), 100);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+
+    function closeModalOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+
+    function haptic(type) {
+      if (tg?.HapticFeedback) {
+        tg.HapticFeedback.impactOccurred(type);
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* Деликатная анимация снега на Canvas */
+    (function initSnow() {
+      const canvas = document.getElementById('snow-canvas');
+      const ctx = canvas.getContext('2d');
+      let width = canvas.width = window.innerWidth;
+      let height = canvas.height = window.innerHeight;
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      const flakes = Array.from({ length: 32 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 1.8 + 0.6,
+        speedY: Math.random() * 0.45 + 0.2,
+        speedX: (Math.random() - 0.5) * 0.25,
+        opacity: Math.random() * 0.5 + 0.2
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+        flakes.forEach(f => {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(236, 235, 230, ${f.opacity})`;
+          ctx.fill();
+
+          f.y += f.speedY;
+          f.x += f.speedX;
+
+          if (f.y > height) {
+            f.y = -5;
+            f.x = Math.random() * width;
+          }
+          if (f.x > width) f.x = 0;
+          if (f.x < 0) f.x = width;
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    initApp();
+  </script>
+</body>
+</html>
